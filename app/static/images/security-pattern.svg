@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="Abstract cybersecurity network background">
+  <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0v60" fill="none" stroke="#b9d9ff" stroke-opacity=".22" stroke-width="1"/></pattern><linearGradient id="fade" x1="0" x2="1"><stop stop-color="#eff8ff"/><stop offset="1" stop-color="#dbeeff"/></linearGradient></defs>
+  <rect width="1200" height="520" fill="url(#fade)"/><rect width="1200" height="520" fill="url(#grid)"/>
+  <g fill="none" stroke="#3584d9" stroke-opacity=".36" stroke-width="3"><path d="M0 115h205l80 80h180l105-105h160l70 70h400"/><path d="M90 460v-95l90-90h170l86-86h220l60 60h225l80-80h139"/><path d="M245 0v85l80 80M950 0v122l-78 78"/></g>
+  <g fill="#2d7dcc" opacity=".6"><circle cx="205" cy="115" r="8"/><circle cx="465" cy="195" r="8"/><circle cx="730" cy="90" r="8"/><circle cx="180" cy="365" r="8"/><circle cx="436" cy="189" r="8"/><circle cx="716" cy="249" r="8"/><circle cx="1080" cy="380" r="8"/></g>
+  <g transform="translate(920 152)" opacity=".13"><path d="M110 0 210 39v80c0 75-45 135-100 159-55-24-100-84-100-159V39z" fill="#1976d2"/></g>
+</svg>

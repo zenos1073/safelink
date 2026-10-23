@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Legitimate website result</title><desc id="desc">A green shield with a check mark.</desc>
+  <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#50e09c"/><stop offset="1" stop-color="#129b69"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#159a6b" flood-opacity=".27"/></filter></defs>
+  <circle cx="256" cy="256" r="225" fill="#eafaf3"/><circle cx="256" cy="256" r="185" fill="#d6f6e7"/>
+  <path d="M256 74 410 134v123c0 115-68 206-154 243-86-37-154-128-154-243V134z" fill="url(#g)" filter="url(#s)"/>
+  <path d="m168 258 57 57 124-132" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="34"/>
+  <circle cx="393" cy="125" r="31" fill="#fff"/><path d="m379 125 10 10 19-23" fill="none" stroke="#19a96f" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+</svg>

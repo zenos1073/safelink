@@ -225,8 +225,46 @@ main {
    ========================= */
 
 .hero {
-  padding: 105px 0 86px;
-  max-width: 900px;
+  position: relative;
+  isolation: isolate;
+  padding: 78px 0 86px;
+  max-width: none;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -8%;
+  right: -8%;
+  bottom: -45px;
+  height: 245px;
+  background: url("/static/images/security-pattern.svg") center / cover no-repeat;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
+  gap: 58px;
+  align-items: center;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.hero-visual {
+  min-width: 0;
+}
+
+.hero-visual img {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+  box-shadow: 0 18px 42px rgba(23, 75, 135, 0.2);
 }
 
 .eyebrow {
@@ -382,6 +420,41 @@ main {
 
 .result-card {
   padding: 46px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 165px;
+  gap: 38px;
+  align-items: center;
+}
+
+.result-card-content {
+  min-width: 0;
+}
+
+.result-visual {
+  text-align: center;
+}
+
+.result-visual img {
+  display: block;
+  width: min(145px, 100%);
+  margin: 0 auto 8px;
+}
+
+.result-visual strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.result-card.high .result-visual strong {
+  color: var(--red);
+}
+
+.result-card.medium .result-visual strong {
+  color: var(--amber);
+}
+
+.result-card.low .result-visual strong {
+  color: var(--green);
 }
 
 .result-card.high {
@@ -463,6 +536,24 @@ main {
   background: var(--green);
 }
 
+.report-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  margin-top: 22px;
+  padding: 0 16px;
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.report-button:hover {
+  background: #eef4ff;
+}
+
 .high .meter span {
   background: var(--red);
 }
@@ -483,6 +574,23 @@ main {
   margin-top: 20px;
 }
 
+/* Keep the two compact scan summaries together on desktop. The explanation
+   card uses the larger left column, while scanner details and the external
+   check form a stacked column on the right. */
+.result-page .result-grid .explanation-card {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.result-page .result-grid .detail-card:not(.explanation-card) {
+  grid-column: 2;
+}
+
+.result-page .result-grid .threat-card {
+  grid-column: 2;
+  grid-row: 2;
+}
+
 .detail-card {
   padding: 28px;
 }
@@ -490,6 +598,82 @@ main {
 .detail-card h2 {
   font-size: 1.1rem;
   margin: 0 0 17px;
+}
+
+.card-intro {
+  margin: -4px 0 20px;
+}
+
+.signal-heading {
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  margin: 20px 0 8px;
+  text-transform: uppercase;
+}
+
+.warning-heading {
+  color: var(--red);
+}
+
+.positive-heading {
+  color: #286b43;
+}
+
+.signal-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.signal-list li {
+  position: relative;
+  padding: 8px 10px 8px 29px;
+  margin: 6px 0;
+  border-radius: 7px;
+  line-height: 1.45;
+}
+
+.signal-list li::before {
+  position: absolute;
+  left: 10px;
+  font-weight: 850;
+}
+
+.warning-list li {
+  background: #fff3f0;
+  color: #7e3028;
+}
+
+.warning-list li::before {
+  content: "!";
+  color: var(--red);
+}
+
+.positive-list li {
+  background: #eef8ef;
+  color: #28613e;
+}
+
+.positive-list li::before {
+  content: "✓";
+  color: #2c844c;
+}
+
+.no-warning {
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: #eef8ef;
+  color: #28613e;
+  margin: 0;
+}
+
+.explanation-note {
+  color: var(--muted);
+  border-left: 3px solid var(--amber);
+  padding: 10px 14px;
+  margin: 20px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 .detail-card ul {
@@ -830,6 +1014,15 @@ footer {
     padding: 65px 0;
   }
 
+  .hero-layout {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .hero-visual {
+    max-width: 520px;
+  }
+
   .scan-row {
     display: block;
   }
@@ -857,6 +1050,30 @@ footer {
   .detail-card,
   .auth-card {
     padding: 25px;
+  }
+
+  .result-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .result-page .result-grid .explanation-card,
+  .result-page .result-grid .detail-card:not(.explanation-card),
+  .result-page .result-grid .threat-card {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .result-visual {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .result-visual img {
+    width: 78px;
+    margin: 0;
   }
 
   .result-topline {

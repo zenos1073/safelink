@@ -14,6 +14,7 @@ The scanner does **not** visit the submitted address. It works entirely from URL
 - Firestore for saved scan history and user profiles
 - Restricted admin analytics page
 - Cloud-ready Flask application
+- Optional Google Safe Browsing threat-intelligence check
 
 ## Set up and run
 
@@ -24,3 +25,18 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 flask --app run.py run --debug
+
+## Downloading a PDF report
+
+After scanning a URL, select **Download PDF report** on the result page. The
+report contains the prediction, risk level, confidence, URL, model method,
+warning signs, reassuring signals, and an explanation of the detector's
+limitations. Reports are generated in memory and downloaded directly; they
+are not stored on the server unless you add a separate storage workflow.
+
+## Optional threat intelligence
+
+Set `GOOGLE_SAFE_BROWSING_API_KEY` in the environment to enable the optional
+Google Safe Browsing check. Without this key, local ML scanning continues to
+work normally. A match is reported as a possible threat; a no-match response
+is never treated as proof that a URL is safe.

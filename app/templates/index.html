@@ -2,14 +2,20 @@
 {% block title %}Scan a link · SafeLink{% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">AI-based phishing detection</p>
-  <h1>Check a link before you trust it.</h1>
-  <p class="lead">Paste a web address to assess phishing risk from its structure. We never open the link during a scan.</p>
-  <form class="scan-form" action="{{ url_for('main.scan') }}" method="post">
-    <label for="url">Website address</label>
-    <div class="scan-row"><input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com/login" required autofocus><button type="submit">Analyse link</button></div>
-  </form>
-  <p class="quiet">Tip: an address without http:// or https:// is accepted.</p>
+  <div class="hero-layout">
+    <div class="hero-copy">
+      <h1>Check a link before you trust it.</h1>
+      <p class="lead">Paste a web address to assess phishing risk from its structure. We never open the link during a scan.</p>
+      <form class="scan-form" action="{{ url_for('main.scan') }}" method="post">
+        <label for="url">Website address</label>
+        <div class="scan-row"><input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com/login" required autofocus><button type="submit">Analyse link</button></div>
+      </form>
+      <p class="quiet">Tip: an address without http:// or https:// is accepted.</p>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/safelink-hero.svg') }}" alt="SafeLink security shield scanning a website address">
+    </div>
+  </div>
 </section>
 <section class="principles" aria-label="How the scanner works">
   <article><span class="number">01</span><h2>Private by design</h2><p>The scanner extracts URL features locally; it does not visit or load the submitted site.</p></article>

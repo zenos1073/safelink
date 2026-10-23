@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Phishing warning result</title><desc id="desc">A red shield with a warning symbol and suspicious link.</desc>
+  <defs><linearGradient id="r" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff706d"/><stop offset="1" stop-color="#df2f45"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#d72d42" flood-opacity=".3"/></filter></defs>
+  <circle cx="256" cy="256" r="225" fill="#fff0f0"/><circle cx="256" cy="256" r="185" fill="#ffe0e0"/>
+  <path d="M256 74 410 134v123c0 115-68 206-154 243-86-37-154-128-154-243V134z" fill="url(#r)" filter="url(#s)"/>
+  <path d="M256 158v112" stroke="#fff" stroke-linecap="round" stroke-width="35"/><circle cx="256" cy="330" r="21" fill="#fff"/>
+  <g transform="translate(340 337)"><circle r="56" fill="#fff"/><path d="m-20 0 18-18a25 25 0 0 1 35 35L14 36M20 0 2 18a25 25 0 0 1-35-35l19-19" fill="none" stroke="#e43d50" stroke-linecap="round" stroke-width="11"/></g>
+</svg>

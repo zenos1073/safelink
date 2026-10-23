@@ -4,16 +4,45 @@
 <section class="result-page">
   <a class="back-link" href="{{ url_for('main.index') }}">← Scan another link</a>
   <div class="result-card {{ result.risk_level }}">
-    <div class="result-topline"><span class="eyebrow">Assessment</span><span class="risk-label">{{ result.risk_level }} risk</span></div>
-    <h1>{% if result.verdict == 'phishing' %}This link looks suspicious.{% else %}No major phishing signal found.{% endif %}</h1>
-    <p class="url-value">{{ result.url }}</p>
-    <div class="confidence"><span>{{ result.confidence }}%</span><p>estimated phishing probability</p></div>
-    <div class="meter"><span style="width: {{ result.confidence }}%"></span></div>
+    <div class="result-card-content">
+      <div class="result-topline"><span class="eyebrow">Assessment</span><span class="risk-label">{{ result.risk_level }} risk</span></div>
+      <h1>{% if result.verdict == 'phishing' %}This link looks suspicious.{% else %}No major phishing signal found.{% endif %}</h1>
+      <p class="url-value">{{ result.url }}</p>
+      <div class="confidence"><span>{{ result.confidence }}%</span><p>estimated phishing probability</p></div>
+      <div class="meter"><span style="width: {{ result.confidence }}%"></span></div>
+      <a class="report-button" href="{{ url_for('main.scan_report', url=result.url) }}">Download PDF report</a>
+    </div>
+    <div class="result-visual">
+      {% if result.verdict == 'phishing' %}
+      <img src="{{ url_for('static', filename='images/result-phishing.svg') }}" alt="Phishing warning shield">
+      <strong>Phishing</strong>
+      {% else %}
+      <img src="{{ url_for('static', filename='images/result-legitimate.svg') }}" alt="Legitimate website shield">
+      <strong>Legitimate</strong>
+      {% endif %}
+    </div>
   </div>
   <div class="result-grid">
-    <section class="detail-card"><h2>Why this result</h2><ul>{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></section>
+    <section class="detail-card explanation-card">
+      <h2>Why this result</h2>
+      <p class="card-intro">SafeLink compared this URL with common phishing patterns.</p>
+      {% if result.explanation.warning_signals %}
+      <h3 class="signal-heading warning-heading">Warning signs</h3>
+      <ul class="signal-list warning-list">
+        {% for signal in result.explanation.warning_signals %}<li>{{ signal }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="no-warning">No prominent URL-structure warning signs were found.</p>
+      {% endif %}
+      <h3 class="signal-heading positive-heading">Reassuring signals</h3>
+      <ul class="signal-list positive-list">
+        {% for signal in result.explanation.positive_signals %}<li>{{ signal }}</li>{% endfor %}
+      </ul>
+    </section>
     <section class="detail-card"><h2>Scanner information</h2><dl><dt>Prediction</dt><dd>{{ result.verdict|title }}</dd><dt>Method</dt><dd>{{ result.source }}</dd><dt>HTTPS</dt><dd>{{ 'Yes' if result.features.IsHTTPS else 'No' }}</dd><dt>URL length</dt><dd>{{ result.features.URLLength }} characters</dd></dl></section>
+    <section class="detail-card threat-card"><h2>External threat check</h2><dl><dt>Provider</dt><dd>{{ result.threat_intelligence.provider }}</dd><dt>Status</dt><dd>{{ result.threat_intelligence.status|title }}</dd><dt>Result</dt><dd>{% if result.threat_intelligence.matched %}Possible {{ result.threat_intelligence.threat_type|lower }} threat{% elif result.threat_intelligence.status == 'checked' %}No known match returned{% else %}Not available{% endif %}</dd></dl><p class="quiet">A no-match result does not guarantee that a URL is safe.</p></section>
   </div>
+  <p class="explanation-note"><strong>Important:</strong> These signals are clues, not a guarantee. A legitimate website can be compromised, and a phishing website can use HTTPS.</p>
   {% if not g.user %}<p class="account-note">Want to keep this result? <a href="{{ url_for('auth.register') }}">Create a free account</a> before your next scan.</p>{% endif %}
 </section>
 {% endblock %}

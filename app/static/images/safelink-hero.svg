@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">SafeLink URL security scanning</title>
+  <desc id="desc">A blue security shield protects a web address while a scanning beam checks the link.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#071a3d"/><stop offset="1" stop-color="#173f78"/></linearGradient>
+    <linearGradient id="shield" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#43d6ff"/><stop offset="1" stop-color="#3278ff"/></linearGradient>
+    <linearGradient id="scan" x1="0" x2="1"><stop stop-color="#85f5dc" stop-opacity="0"/><stop offset=".5" stop-color="#85f5dc"/><stop offset="1" stop-color="#85f5dc" stop-opacity="0"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="14" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="800" rx="44" fill="url(#bg)"/>
+  <g opacity=".2" fill="none" stroke="#80c8ff"><path d="M0 160h280l70 70h210M930 0v160l-75 75h-170M1200 570H970l-80-80H710M170 800V650l95-95h135" stroke-width="3"/><circle cx="350" cy="230" r="8" fill="#80c8ff"/><circle cx="855" cy="235" r="8" fill="#80c8ff"/><circle cx="890" cy="490" r="8" fill="#80c8ff"/></g>
+  <circle cx="915" cy="222" r="154" fill="#47a8ff" opacity=".12"/><circle cx="915" cy="222" r="105" fill="#47a8ff" opacity=".12"/>
+  <g transform="translate(165 195)">
+    <path d="M250 0 430 70v145c0 136-83 251-180 300C153 466 70 351 70 215V70z" fill="url(#shield)" filter="url(#glow)"/>
+    <path d="M250 58 374 106v103c0 95-52 180-124 225-72-45-124-130-124-225V106z" fill="#0c326c" opacity=".9"/>
+    <path d="m175 247 49 49 105-112" fill="none" stroke="#c9fff4" stroke-linecap="round" stroke-linejoin="round" stroke-width="30"/>
+  </g>
+  <g transform="translate(565 280)">
+    <rect width="475" height="145" rx="24" fill="#fff" opacity=".97"/>
+    <circle cx="62" cy="72" r="31" fill="#eaf4ff" stroke="#3b83f6" stroke-width="7"/>
+    <path d="M43 72h38M62 53v38M48 58l28 28M76 58 48 86" stroke="#3b83f6" stroke-width="4" opacity=".8"/>
+    <rect x="125" y="48" width="241" height="18" rx="9" fill="#224b85"/>
+    <rect x="125" y="82" width="172" height="12" rx="6" fill="#93a9c7"/>
+    <circle cx="414" cy="72" r="18" fill="#33c481"/>
+    <path d="m405 72 7 7 13-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="540" y="476" width="525" height="9" rx="5" fill="url(#scan)" filter="url(#glow)"/>
+  <text x="570" y="570" fill="#d6eaff" font-family="Arial, sans-serif" font-size="31" font-weight="700">Scan before you click</text>
+  <text x="570" y="615" fill="#9fc6f3" font-family="Arial, sans-serif" font-size="22">AI-powered phishing detection for safer browsing</text>
+</svg>

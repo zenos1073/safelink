@@ -8,6 +8,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_file,
     session,
     url_for,
 )
@@ -19,6 +20,7 @@ from app.firebase_service import (
     get_all_users,
 )
 from app.ml.scoring import score_url
+from app.reporting import build_scan_report
 
 
 main_bp = Blueprint("main", __name__)
@@ -54,6 +56,28 @@ def scan():
         save_scan(g.user["id"], result)
 
     return render_template("result.html", result=result)
+
+
+@main_bp.route("/scan/report")
+def scan_report():
+    """Generate a downloadable PDF for a scanned URL."""
+
+    value = request.args.get("url", "")
+
+    try:
+        result = score_url(value)
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("main.index"))
+
+    report = build_scan_report(result)
+
+    return send_file(
+        report,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="safelink-scan-report.pdf",
+    )
 
 
 @main_bp.route("/dashboard")

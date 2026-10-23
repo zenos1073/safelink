@@ -11,6 +11,7 @@ from app.ml.features import (
     FEATURE_COLUMNS,
     extract_url_features,
 )
+from app.threat_intelligence import check_google_safe_browsing
 
 
 DISPLAY_NAMES = {
@@ -278,6 +279,51 @@ def _has_strong_url_warning(features):
     )
 
 
+def _explanation_details(features):
+    """Build structured, user-facing evidence for the result page."""
+
+    warnings = []
+    positives = []
+
+    if features["IsDomainIP"]:
+        warnings.append("The URL uses an IP address instead of a named domain.")
+    else:
+        positives.append("The URL uses a named domain.")
+
+    if features["HasObfuscation"]:
+        warnings.append("Encoded characters may hide the real destination.")
+    else:
+        positives.append("No encoded or obfuscated characters were found.")
+
+    if features["URLLength"] > 100:
+        warnings.append("The URL is unusually long.")
+    else:
+        positives.append("The URL length is within a typical range.")
+
+    if features["NoOfSubDomain"] >= 3:
+        warnings.append("The domain contains several nested subdomains.")
+    elif features["NoOfSubDomain"] <= 1:
+        positives.append("The domain has a simple subdomain structure.")
+
+    if features["NoOfDegitsInURL"] >= 7:
+        warnings.append("The URL contains an unusually high number of digits.")
+
+    if features["NoOfEqualsInURL"] >= 3:
+        warnings.append("The URL contains multiple parameter assignments.")
+    elif features["NoOfEqualsInURL"] == 0:
+        positives.append("No excessive query parameters were found.")
+
+    if features["IsHTTPS"]:
+        positives.append("The connection uses HTTPS encryption (helpful, but not proof of safety).")
+    else:
+        warnings.append("The URL does not use HTTPS encryption.")
+
+    return {
+        "warning_signals": warnings,
+        "positive_signals": positives,
+    }
+
+
 def score_url(value):
     """
     Analyse a URL and return its phishing-risk result.
@@ -362,6 +408,14 @@ def score_url(value):
         url,
     )
 
+    threat_intelligence = check_google_safe_browsing(url)
+
+    if threat_intelligence["matched"]:
+        reasons.append(
+            f"{threat_intelligence['provider']} reported a possible "
+            f"{threat_intelligence['threat_type']} threat."
+        )
+
     # Brand impersonation is an additional security signal.
     brand_warning = _brand_impersonation(url)
 
@@ -373,6 +427,9 @@ def score_url(value):
             probability,
             0.80,
         )
+
+    elif threat_intelligence["matched"]:
+        probability = max(probability, 0.95)
 
     # Do not let the model's learned TLD/scheme bias classify a clean URL.
     # In particular, ``.in`` is not suspicious and ``https`` is not a
@@ -439,8 +496,13 @@ def score_url(value):
         # Human-readable explanations.
         "reasons": reasons,
 
+        # Structured evidence used by the explainable result page.
+        "explanation": _explanation_details(features),
+
         # Model used for the prediction.
         "source": source,
+
+        "threat_intelligence": threat_intelligence,
     }
 
 
