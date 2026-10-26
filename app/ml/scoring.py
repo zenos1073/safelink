@@ -1,7 +1,8 @@
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, unquote, urlparse
 
 import joblib
 import pandas as pd
@@ -68,6 +69,60 @@ KNOWN_BRANDS = {
     "whatsapp": [
         "whatsapp.com",
     ],
+}
+
+
+# Parameters commonly added by advertising, campaign, and referral systems.
+# These are ignored only when they appear on an already-recognised official
+# brand domain; they are not a general allowlist for arbitrary URLs.
+TRACKING_PARAMETER_NAMES = {
+    "tag",
+    "ref",
+    "adgrpid",
+    "hvpone",
+    "hvptwo",
+    "hvadid",
+    "hvpos",
+    "hvnetw",
+    "hvrand",
+    "hvqmt",
+    "hvdev",
+    "hvdvcmdl",
+    "hvlocint",
+    "hvlocphy",
+    "hvtargid",
+    "hydadcr",
+    "mcid",
+    "hvocijid",
+    "hvexpln",
+    "gad_source",
+    "gclid",
+    "fbclid",
+    "msclkid",
+}
+
+TRACKING_PARAMETER_PREFIXES = (
+    "utm_",
+    "campaign",
+)
+
+SEMANTIC_RISK_WORDS = {
+    "account",
+    "bank",
+    "billing",
+    "confirm",
+    "credential",
+    "login",
+    "password",
+    "payment",
+    "recover",
+    "secure",
+    "signin",
+    "unlock",
+    "update",
+    "verify",
+    "verification",
+    "wallet",
 }
 
 
@@ -200,7 +255,91 @@ def _brand_impersonation(url):
     return None
 
 
-def _reasons(features, url):
+def _is_known_official_domain(url):
+    """Return True only for an official domain in the brand allowlist."""
+
+    domain = _get_domain(url)
+
+    return any(
+        domain == official_domain
+        or domain.endswith("." + official_domain)
+        for official_domains in KNOWN_BRANDS.values()
+        for official_domain in official_domains
+    )
+
+
+def _is_tracking_only_url(url):
+    """Identify a normal root URL whose query is only campaign metadata."""
+
+    parsed = urlparse(url)
+
+    # Keep this exception narrow: a login, payment, or other path should
+    # still be evaluated normally even when it has tracking parameters.
+    if parsed.path not in {"", "/"} or not parsed.query:
+        return False
+
+    parameters = parse_qsl(
+        parsed.query,
+        keep_blank_values=True,
+    )
+
+    if not parameters:
+        return False
+
+    for name, _value in parameters:
+        name = name.strip().lower()
+
+        if not name:
+            continue
+
+        if name in TRACKING_PARAMETER_NAMES:
+            continue
+
+        if any(name.startswith(prefix) for prefix in TRACKING_PARAMETER_PREFIXES):
+            continue
+
+        return False
+
+    return True
+
+
+def _is_trusted_tracking_url(url):
+    return (
+        _is_known_official_domain(url)
+        and _is_tracking_only_url(url)
+    )
+
+
+def _semantic_words(url):
+    """Return security-sensitive words found in the host or path."""
+
+    parsed = urlparse(url)
+    text = unquote(f"{parsed.hostname or ''} {parsed.path}").lower()
+    tokens = {
+        token
+        for token in re.split(r"[^a-z0-9]+", text)
+        if token
+    }
+    return sorted(tokens & SEMANTIC_RISK_WORDS)
+
+
+def _semantic_probability_adjustment(url, semantic_words):
+    """Apply a small semantic adjustment only to unknown domains."""
+
+    if not semantic_words or _is_known_official_domain(url):
+        return 0.0
+
+    # A single word such as "login" is weak evidence. Multiple sensitive
+    # terms are stronger, but semantic wording alone never decides the result.
+    return min(0.18, 0.06 * len(semantic_words))
+
+
+def _reasons(
+    features,
+    url,
+    trusted_tracking_url=False,
+    semantic_words=None,
+):
     """
     Generate human-readable reasons for the prediction.
     """
@@ -217,7 +356,7 @@ def _reasons(features, url):
         ),
 
         (
-            features["URLLength"] > 100,
+            features["URLLength"] > 100 and not trusted_tracking_url,
             "The URL is unusually long.",
         ),
 
@@ -227,12 +366,12 @@ def _reasons(features, url):
         ),
 
         (
-            features["NoOfDegitsInURL"] >= 7,
+            features["NoOfDegitsInURL"] >= 7 and not trusted_tracking_url,
             "The URL contains an unusually high number of digits.",
         ),
 
         (
-            features["NoOfEqualsInURL"] >= 3,
+            features["NoOfEqualsInURL"] >= 3 and not trusted_tracking_url,
             "The URL has multiple parameter assignments.",
         ),
 
@@ -252,6 +391,13 @@ def _reasons(features, url):
 
     if brand_warning:
         reasons.append(brand_warning)
+
+    if semantic_words and not _is_known_official_domain(url):
+        reasons.append(
+            "The URL contains security-sensitive words ("
+            + ", ".join(semantic_words)
+            + ") on a domain outside the trusted-domain list."
+        )
 
     return reasons
 
@@ -279,7 +425,12 @@ def _has_strong_url_warning(features):
     )
 
 
-def _explanation_details(features):
+def _explanation_details(
+    features,
+    trusted_tracking_url=False,
+    semantic_words=None,
+    official_domain=False,
+):
     """Build structured, user-facing evidence for the result page."""
 
     warnings = []
@@ -295,7 +446,7 @@ def _explanation_details(features):
     else:
         positives.append("No encoded or obfuscated characters were found.")
 
-    if features["URLLength"] > 100:
+    if features["URLLength"] > 100 and not trusted_tracking_url:
         warnings.append("The URL is unusually long.")
     else:
         positives.append("The URL length is within a typical range.")
@@ -305,13 +456,29 @@ def _explanation_details(features):
     elif features["NoOfSubDomain"] <= 1:
         positives.append("The domain has a simple subdomain structure.")
 
-    if features["NoOfDegitsInURL"] >= 7:
+    if features["NoOfDegitsInURL"] >= 7 and not trusted_tracking_url:
         warnings.append("The URL contains an unusually high number of digits.")
 
-    if features["NoOfEqualsInURL"] >= 3:
+    if features["NoOfEqualsInURL"] >= 3 and not trusted_tracking_url:
         warnings.append("The URL contains multiple parameter assignments.")
     elif features["NoOfEqualsInURL"] == 0:
         positives.append("No excessive query parameters were found.")
+
+    if trusted_tracking_url:
+        positives.append(
+            "The extra parameters match common advertising or referral tracking on an official domain."
+        )
+
+    if semantic_words and not official_domain:
+        warnings.append(
+            "Security-sensitive words appear in the host or path: "
+            + ", ".join(semantic_words)
+            + "."
+        )
+    elif semantic_words and official_domain:
+        positives.append(
+            "Security-related page wording appears on a recognized official domain."
+        )
 
     if features["IsHTTPS"]:
         positives.append("The connection uses HTTPS encryption (helpful, but not proof of safety).")
@@ -402,10 +569,16 @@ def score_url(value):
 
         source = "Trained machine-learning model"
 
+    trusted_tracking_url = _is_trusted_tracking_url(url)
+    semantic_words = _semantic_words(url)
+    official_domain = _is_known_official_domain(url)
+
     # Generate explanation reasons.
     reasons = _reasons(
         features,
         url,
+        trusted_tracking_url=trusted_tracking_url,
+        semantic_words=semantic_words,
     )
 
     threat_intelligence = check_google_safe_browsing(url)
@@ -419,7 +592,15 @@ def score_url(value):
     # Brand impersonation is an additional security signal.
     brand_warning = _brand_impersonation(url)
 
-    if brand_warning:
+    probability += _semantic_probability_adjustment(
+        url,
+        semantic_words,
+    )
+
+    if threat_intelligence["matched"]:
+        probability = max(probability, 0.95)
+
+    elif brand_warning:
 
         # A suspected brand impersonation should
         # significantly increase the phishing risk.
@@ -428,8 +609,10 @@ def score_url(value):
             0.80,
         )
 
-    elif threat_intelligence["matched"]:
-        probability = max(probability, 0.95)
+    elif trusted_tracking_url:
+        # Campaign parameters can make a legitimate URL very long and digit-
+        # heavy. The official-domain check is deliberately required first.
+        probability = min(probability, 0.15)
 
     # Do not let the model's learned TLD/scheme bias classify a clean URL.
     # In particular, ``.in`` is not suspicious and ``https`` is not a
@@ -438,6 +621,7 @@ def score_url(value):
     elif (
         features["IsHTTPS"]
         and not _has_strong_url_warning(features)
+        and (not semantic_words or official_domain)
     ):
         probability = min(probability, 0.20)
 
@@ -497,7 +681,12 @@ def score_url(value):
         "reasons": reasons,
 
         # Structured evidence used by the explainable result page.
-        "explanation": _explanation_details(features),
+        "explanation": _explanation_details(
+            features,
+            trusted_tracking_url=trusted_tracking_url,
+            semantic_words=semantic_words,
+            official_domain=official_domain,
+        ),
 
         # Model used for the prediction.
         "source": source,

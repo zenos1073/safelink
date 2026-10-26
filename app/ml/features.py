@@ -43,10 +43,25 @@ def normalise_url(value, max_length=2_048):
 
     parsed = urlparse(url)
 
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.netloc
+        or not parsed.hostname
+        or parsed.netloc.endswith(":")
+    ):
         raise ValueError(
             "Enter a complete HTTP or HTTPS URL."
         )
+
+    # Accessing ``port`` forces urllib to validate malformed port syntax.
+    # For example, ``https://https:/fake.scam`` otherwise looks like a
+    # hostname named ``https`` with a malformed trailing colon.
+    try:
+        parsed.port
+    except ValueError as error:
+        raise ValueError(
+            "Enter a complete HTTP or HTTPS URL."
+        ) from error
 
     if max_length is not None and len(url) > max_length:
         raise ValueError("The URL is too long to scan.")
