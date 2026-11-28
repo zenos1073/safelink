@@ -251,6 +251,16 @@
     });
 
   </script>
+  <script>
+    document.querySelectorAll('.history-scroll-button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.scrollTarget);
+        if (target) {
+          target.scrollBy({ top: Math.max(target.clientHeight * 0.8, 260), behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
 
 </body>
 </html>

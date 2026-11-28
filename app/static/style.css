@@ -450,6 +450,10 @@ main {
   margin-bottom: 16px;
 }
 
+.admin-history-card th {
+  white-space: nowrap;
+}
+
 .payment-details dt {
   color: var(--muted);
   font-weight: 700;
@@ -920,6 +924,48 @@ main {
   border-radius: 11px;
 }
 
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 10px;
+}
+
+.history-toolbar .quiet {
+  margin: 0;
+}
+
+.history-scroll-button {
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: var(--white);
+  color: var(--green-dark);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.history-scroll-button:hover {
+  background: #eef8ef;
+}
+
+.history-table-wrap {
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-color: var(--green) var(--line);
+}
+
+.history-table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--white);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -946,10 +992,56 @@ tbody tr:last-child td {
 
 .url-cell {
   max-width: 390px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  vertical-align: top;
+}
+
+.short-link,
+.long-link-label {
+  display: block;
+  max-width: 390px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.long-link-label {
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.link-viewer {
+  margin-top: 8px;
+  font-family: system-ui, sans-serif;
+}
+
+.link-viewer summary {
+  width: fit-content;
+  color: var(--green-dark);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.full-link {
+  max-height: 130px;
+  overflow: auto;
+  margin-top: 7px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f7faf7;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.timestamp {
+  min-width: 170px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .status {
@@ -958,6 +1050,7 @@ tbody tr:last-child td {
   border-radius: 99px;
   font-weight: 800;
   text-transform: capitalize;
+  white-space: nowrap;
 }
 
 .status.high {
@@ -1201,6 +1294,16 @@ footer {
 
   .url-cell {
     max-width: 200px;
+  }
+
+  .short-link,
+  .long-link-label {
+    max-width: 200px;
+  }
+
+  .timestamp {
+    min-width: 150px;
+    white-space: normal;
   }
 
   .auth-wrap {

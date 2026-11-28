@@ -15,7 +15,8 @@
 </section>
 
 {% if scans %}
-<div class="table-wrap">
+<div class="history-toolbar"><p class="quiet">Showing {{ scans|length }} saved QR scans.</p><button class="history-scroll-button" type="button" data-scroll-target="qr-history-table">↓ Scroll through scans</button></div>
+<div class="table-wrap history-table-wrap" id="qr-history-table">
   <table>
     <thead><tr><th>Type</th><th>Decoded details</th><th>Result</th><th>Scanned</th></tr></thead>
     <tbody>
@@ -26,10 +27,10 @@
         <td class="qr-history-details"><strong>{{ scan.get('merchant_name', 'Not provided') }}</strong><br><span>{{ scan.get('payment_address', 'Not provided') }}</span><br><span>{{ scan.get('currency', 'INR') }} {{ scan.get('amount', 'Not specified') }}</span></td>
         <td><span class="status unknown">Payment details</span></td>
         {% else %}
-        <td class="url-cell" title="{{ scan.get('url', '') }}">{{ scan.get('url', '') }}</td>
+        <td class="url-cell">{% if scan.get('url', '')|length > 100 %}<span class="long-link-label">{{ scan.get('url', '')[:80] }}…</span><details class="link-viewer"><summary>View full link</summary><div class="full-link" tabindex="0">{{ scan.get('url', '') }}</div></details>{% else %}<span class="short-link">{{ scan.get('url', '') }}</span>{% endif %}</td>
         <td><span class="status {{ scan.get('risk_level', 'low') }}">{{ scan.get('verdict', '') }}</span><br><span class="quiet">{{ scan.get('confidence', 0) }}% risk</span></td>
         {% endif %}
-        <td>{{ scan.get('scanned_at', '')[:16].replace('T', ' ') }}</td>
+        <td class="timestamp">{{ scan.get('scanned_at', '')|format_timestamp }}</td>
       </tr>
       {% endfor %}
     </tbody>

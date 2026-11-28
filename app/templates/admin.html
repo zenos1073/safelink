@@ -86,7 +86,8 @@
 
   {% if recent %}
 
-    <div class="table-wrap">
+    <div class="history-toolbar"><p class="quiet">Showing the latest {{ recent|length }} link scans.</p><button class="history-scroll-button" type="button" data-scroll-target="admin-link-history-table">↓ Scroll through scans</button></div>
+    <div class="table-wrap history-table-wrap" id="admin-link-history-table">
       <table class="compact">
 
         <thead>
@@ -105,7 +106,7 @@
             <tr>
 
               <td class="url-cell">
-                {{ scan.url }}
+                {% if scan.url|length > 100 %}<span class="long-link-label">{{ scan.url[:80] }}…</span><details class="link-viewer"><summary>View full link</summary><div class="full-link" tabindex="0">{{ scan.url }}</div></details>{% else %}<span class="short-link">{{ scan.url }}</span>{% endif %}
               </td>
 
               <td>
@@ -119,7 +120,7 @@
               </td>
 
               <td>
-                {{ scan.scanned_at[:16].replace('T', ' ') }}
+                {{ scan.scanned_at|format_timestamp }}
               </td>
 
             </tr>
@@ -142,7 +143,8 @@
 <section class="detail-card admin-history-card">
   <h2>Latest QR scans</h2>
   {% if recent_qr %}
-  <div class="table-wrap">
+  <div class="history-toolbar"><p class="quiet">Showing the latest {{ recent_qr|length }} QR scans.</p><button class="history-scroll-button" type="button" data-scroll-target="admin-qr-history-table">↓ Scroll through scans</button></div>
+  <div class="table-wrap history-table-wrap" id="admin-qr-history-table">
     <table class="compact">
       <thead><tr><th>Type</th><th>Decoded details</th><th>User</th><th>Result</th><th>When</th></tr></thead>
       <tbody>
@@ -154,11 +156,11 @@
           <td>{{ scan.user_name }}</td>
           <td><span class="status unknown">Payment details</span></td>
           {% else %}
-          <td class="url-cell" title="{{ scan.get('url', '') }}">{{ scan.get('url', '') }}</td>
+          <td class="url-cell">{% if scan.get('url', '')|length > 100 %}<span class="long-link-label">{{ scan.get('url', '')[:80] }}…</span><details class="link-viewer"><summary>View full link</summary><div class="full-link" tabindex="0">{{ scan.get('url', '') }}</div></details>{% else %}<span class="short-link">{{ scan.get('url', '') }}</span>{% endif %}</td>
           <td>{{ scan.user_name }}</td>
           <td><span class="status {{ scan.get('risk_level', 'low') }}">{{ scan.get('verdict', '') }}</span></td>
           {% endif %}
-          <td>{{ scan.get('scanned_at', '')[:16].replace('T', ' ') }}</td>
+          <td class="timestamp">{{ scan.get('scanned_at', '')|format_timestamp }}</td>
         </tr>
         {% endfor %}
       </tbody>

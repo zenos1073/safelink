@@ -8,7 +8,8 @@
 </section>
 <section class="stats"><article><span>{{ scans|length }}</span><p>Total scans</p></article><article><span>{{ totals.phishing|default(0, true) }}</span><p>Suspicious links</p></article><article><span>{{ totals.legitimate|default(0, true) }}</span><p>Low-risk links</p></article></section>
 {% if scans %}
-<div class="table-wrap"><table><thead><tr><th>Link</th><th>Result</th><th>Confidence</th><th>Scanned</th></tr></thead><tbody>{% for scan in scans %}<tr><td class="url-cell" title="{{ scan.url }}">{{ scan.url }}</td><td><span class="status {{ scan.risk_level }}">{{ scan.verdict }}</span></td><td>{{ scan.confidence }}%</td><td>{{ scan.scanned_at[:10] }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="history-toolbar"><p class="quiet">Showing {{ scans|length }} saved link scans.</p><button class="history-scroll-button" type="button" data-scroll-target="link-history-table">↓ Scroll through scans</button></div>
+<div class="table-wrap history-table-wrap" id="link-history-table"><table><thead><tr><th>Link</th><th>Result</th><th>Confidence</th><th>Scanned</th></tr></thead><tbody>{% for scan in scans %}<tr><td class="url-cell">{% if scan.url|length > 100 %}<span class="long-link-label">{{ scan.url[:80] }}…</span><details class="link-viewer"><summary>View full link</summary><div class="full-link" tabindex="0">{{ scan.url }}</div></details>{% else %}<span class="short-link">{{ scan.url }}</span>{% endif %}</td><td><span class="status {{ scan.risk_level }}">{{ scan.verdict }}</span></td><td>{{ scan.confidence }}%</td><td class="timestamp">{{ scan.scanned_at|format_timestamp }}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}
 <div class="empty-state"><h2>No saved scans yet</h2><p>Analyse a link and it will appear here.</p><a class="button-link" href="{{ url_for('main.index') }}">Scan a link</a></div>
 {% endif %}
