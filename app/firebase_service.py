@@ -70,11 +70,90 @@ def get_user_scans(uid, limit=100):
     return scans[:limit]
 
 
+def save_qr_scan(uid, *, result=None, payment=None):
+    """Save a QR scan separately from manually submitted URL scans."""
+
+    db = get_firestore()
+    data = {
+        "user_id": uid,
+        "scanned_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+    if payment is not None:
+        data.update({
+            "scan_type": "payment",
+            "verdict": "payment",
+            "risk_level": "unknown",
+            "merchant_name": payment["merchant_name"],
+            "payment_address": payment["payee_address"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "transaction_reference": payment["transaction_reference"],
+            "note": payment["note"],
+        })
+    elif result is not None:
+        data.update({
+            "scan_type": "website",
+            "url": result["url"],
+            "verdict": result["verdict"],
+            "confidence": result["confidence"],
+            "risk_level": result["risk_level"],
+            "reasons": result["reasons"],
+        })
+    else:
+        raise ValueError("A QR result is required.")
+
+    db.collection("qr_scans").add(data)
+
+
+def get_user_qr_scans(uid, limit=100):
+    db = get_firestore()
+
+    documents = (
+        db.collection("qr_scans")
+        .where("user_id", "==", uid)
+        .stream()
+    )
+
+    scans = []
+
+    for document in documents:
+        scan = document.to_dict()
+        scan["id"] = document.id
+        scans.append(scan)
+
+    scans.sort(
+        key=lambda scan: scan.get("scanned_at", ""),
+        reverse=True,
+    )
+
+    return scans[:limit]
+
+
 def get_all_scans():
     db = get_firestore()
 
     documents = db.collection("scans").stream()
 
+    scans = []
+
+    for document in documents:
+        scan = document.to_dict()
+        scan["id"] = document.id
+        scans.append(scan)
+
+    scans.sort(
+        key=lambda scan: scan.get("scanned_at", ""),
+        reverse=True,
+    )
+
+    return scans
+
+
+def get_all_qr_scans():
+    db = get_firestore()
+
+    documents = db.collection("qr_scans").stream()
     scans = []
 
     for document in documents:
@@ -100,6 +179,15 @@ def delete_user_data(uid):
     )
 
     for scan in scans:
+        scan.reference.delete()
+
+    qr_scans = (
+        db.collection("qr_scans")
+        .where("user_id", "==", uid)
+        .stream()
+    )
+
+    for scan in qr_scans:
         scan.reference.delete()
 
     db.collection("users").document(uid).delete()

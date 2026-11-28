@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}QR history · SafeLink{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Your account</p>
+  <h1>QR scan history</h1>
+  <p>Review website and payment QR codes scanned from your account.</p>
+</section>
+
+<section class="stats">
+  <article><span>{{ totals.total }}</span><p>Total QR scans</p></article>
+  <article><span>{{ totals.suspicious }}</span><p>Suspicious websites</p></article>
+  <article><span>{{ totals.legitimate }}</span><p>Legitimate websites</p></article>
+  <article><span>{{ totals.payment }}</span><p>Payment QR codes</p></article>
+</section>
+
+{% if scans %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Type</th><th>Decoded details</th><th>Result</th><th>Scanned</th></tr></thead>
+    <tbody>
+      {% for scan in scans %}
+      <tr>
+        <td><span class="qr-type">{{ 'Payment QR' if scan.get('scan_type') == 'payment' else 'Website QR' }}</span></td>
+        {% if scan.get('scan_type') == 'payment' %}
+        <td class="qr-history-details"><strong>{{ scan.get('merchant_name', 'Not provided') }}</strong><br><span>{{ scan.get('payment_address', 'Not provided') }}</span><br><span>{{ scan.get('currency', 'INR') }} {{ scan.get('amount', 'Not specified') }}</span></td>
+        <td><span class="status unknown">Payment details</span></td>
+        {% else %}
+        <td class="url-cell" title="{{ scan.get('url', '') }}">{{ scan.get('url', '') }}</td>
+        <td><span class="status {{ scan.get('risk_level', 'low') }}">{{ scan.get('verdict', '') }}</span><br><span class="quiet">{{ scan.get('confidence', 0) }}% risk</span></td>
+        {% endif %}
+        <td>{{ scan.get('scanned_at', '')[:16].replace('T', ' ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><h2>No QR scans yet</h2><p>Upload a QR code to see it here.</p><a class="button-link" href="{{ url_for('main.index') }}">Scan a QR code</a></div>
+{% endif %}
+{% endblock %}

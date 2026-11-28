@@ -17,7 +17,9 @@ from flask import (
 from app.firebase_service import (
     get_user_profile,
     get_user_scans,
+    get_user_qr_scans,
     save_scan,
+    save_qr_scan,
     get_all_users,
 )
 from app.ml.scoring import score_url
@@ -76,6 +78,9 @@ def scan_qr():
         payment = parse_payment_qr(value)
 
         if payment:
+            if g.user:
+                save_qr_scan(g.user["id"], payment=payment)
+
             return render_template(
                 "payment_result.html",
                 payment=payment,
@@ -87,9 +92,40 @@ def scan_qr():
         return redirect(url_for("main.index"))
 
     if g.user:
-        save_scan(g.user["id"], result)
+        save_qr_scan(g.user["id"], result=result)
 
     return render_template("result.html", result=result, scan_source="QR code")
+
+
+@main_bp.route("/qr-history")
+def qr_history():
+    if not g.user:
+        return redirect(url_for("auth.login"))
+
+    scans = get_user_qr_scans(g.user["id"])
+    totals = {
+        "total": len(scans),
+        "suspicious": sum(
+            scan.get("scan_type") == "website"
+            and scan.get("verdict") == "phishing"
+            for scan in scans
+        ),
+        "legitimate": sum(
+            scan.get("scan_type") == "website"
+            and scan.get("verdict") == "legitimate"
+            for scan in scans
+        ),
+        "payment": sum(
+            scan.get("scan_type") == "payment"
+            for scan in scans
+        ),
+    }
+
+    return render_template(
+        "qr_history.html",
+        scans=scans,
+        totals=totals,
+    )
 
 
 @main_bp.route("/scan/report")
@@ -143,9 +179,10 @@ def admin():
     if not g.user or not g.user.get("is_admin"):
         abort(403)
 
-    from app.firebase_service import get_all_scans
+    from app.firebase_service import get_all_qr_scans, get_all_scans
 
     all_scans = get_all_scans()
+    all_qr_scans = get_all_qr_scans()
     all_users = get_all_users()
 
     phishing_count = sum(
@@ -162,6 +199,24 @@ def admin():
         "total": len(all_scans),
         "phishing": phishing_count,
         "legitimate": legitimate_count,
+    }
+
+    qr_totals = {
+        "total": len(all_qr_scans),
+        "suspicious": sum(
+            scan.get("scan_type") == "website"
+            and scan.get("verdict") == "phishing"
+            for scan in all_qr_scans
+        ),
+        "legitimate": sum(
+            scan.get("scan_type") == "website"
+            and scan.get("verdict") == "legitimate"
+            for scan in all_qr_scans
+        ),
+        "payment": sum(
+            scan.get("scan_type") == "payment"
+            for scan in all_qr_scans
+        ),
     }
 
     daily_data = {}
@@ -205,10 +260,20 @@ def admin():
             scan["user_name"] = "Unknown"
             scan["user_email"] = ""
 
+    recent_qr = all_qr_scans[:50]
+
+    for scan in recent_qr:
+        user_id = scan.get("user_id")
+        user = user_lookup.get(user_id)
+        scan["user_name"] = user.get("name", "Unknown") if user else "Unknown"
+        scan["user_email"] = user.get("email", "") if user else ""
+
     return render_template(
     "admin.html",
-    totals=totals,
-    daily=daily,
-    recent=recent,
-    users=all_users,
-)
+        totals=totals,
+        qr_totals=qr_totals,
+        daily=daily,
+        recent=recent,
+        recent_qr=recent_qr,
+        users=all_users,
+    )

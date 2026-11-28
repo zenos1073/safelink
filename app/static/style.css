@@ -415,6 +415,26 @@ main {
   border-bottom: 1px solid var(--line);
 }
 
+.qr-type {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf4f1;
+  color: #1d6654;
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.qr-history-details {
+  line-height: 1.55;
+}
+
+.qr-history-details span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
 .payment-details dt {
   color: var(--muted);
   font-weight: 700;

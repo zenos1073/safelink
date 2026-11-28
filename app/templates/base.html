@@ -58,6 +58,10 @@
               My history
             </a>
 
+            <a href="{{ url_for('main.qr_history') }}">
+              QR history
+            </a>
+
             <!-- Admin -->
             {% if g.user['is_admin'] %}
               <a href="{{ url_for('main.admin') }}">
@@ -93,6 +97,10 @@
           <!-- My history -->
           <a href="{{ url_for('main.dashboard') }}">
             My history
+          </a>
+
+          <a href="{{ url_for('main.qr_history') }}">
+            QR history
           </a>
 
           <!-- Admin -->
