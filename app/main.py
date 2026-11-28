@@ -3,6 +3,7 @@ from collections import Counter
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     g,
     redirect,
@@ -33,7 +34,13 @@ def load_logged_in_user():
     if user_id is None:
         g.user = None
     else:
-        g.user = get_user_profile(user_id)
+        try:
+            g.user = get_user_profile(user_id)
+        except Exception:
+            # Authentication should not crash the entire site when Firestore
+            # is temporarily unavailable or its permissions are misconfigured.
+            current_app.logger.exception("Unable to load the signed-in user profile")
+            g.user = None
 
 
 @main_bp.route("/")

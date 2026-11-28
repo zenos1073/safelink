@@ -528,6 +528,8 @@ def score_url(value):
         current_app.config["MODEL_PATH"]
     )
 
+    model_available = model is not None
+
     if model is None:
 
         # No trained model available.
@@ -592,10 +594,14 @@ def score_url(value):
     # Brand impersonation is an additional security signal.
     brand_warning = _brand_impersonation(url)
 
-    probability += _semantic_probability_adjustment(
-        url,
-        semantic_words,
-    )
+    # Semantic keywords are now part of the trained feature vector. Apply
+    # the small fallback adjustment only when a model is unavailable, so a
+    # trained model does not count the same evidence twice.
+    if not model_available:
+        probability += _semantic_probability_adjustment(
+            url,
+            semantic_words,
+        )
 
     if threat_intelligence["matched"]:
         probability = max(probability, 0.95)

@@ -1,7 +1,7 @@
-"""Train and compare five phishing URL classifiers.
+"""Train and compare eight phishing URL classifiers.
 
-The model uses only URL-lexical features. No request is made to the
-submitted URLs during training or prediction.
+The model uses URL-lexical and derived semantic URL features. No request is
+made to the submitted URLs during training or prediction.
 """
 
 import argparse
@@ -11,6 +11,10 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from urllib.parse import urlparse
+
+from catboost import CatBoostClassifier
+from lightgbm import LGBMClassifier
+from xgboost import XGBClassifier
 
 from sklearn.ensemble import (
     HistGradientBoostingClassifier,
@@ -180,7 +184,7 @@ def evaluate(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Train five phishing URL classifiers."
+        description="Train eight phishing URL classifiers."
     )
 
     parser.add_argument(
@@ -328,7 +332,7 @@ def main():
     )
 
     # ---------------------------------------------------------
-    # Five candidate models
+    # Eight candidate models
     # ---------------------------------------------------------
 
     candidates = [
@@ -424,6 +428,56 @@ def main():
                         ),
                     ),
                 ]
+            ),
+        ),
+
+        # 6. XGBoost
+        (
+            "XGBoost",
+
+            XGBClassifier(
+                n_estimators=250,
+                max_depth=6,
+                learning_rate=0.08,
+                subsample=0.9,
+                colsample_bytree=0.9,
+                objective="binary:logistic",
+                eval_metric="logloss",
+                n_jobs=-1,
+                random_state=args.random_state,
+            ),
+        ),
+
+        # 7. LightGBM
+        (
+            "LightGBM",
+
+            LGBMClassifier(
+                n_estimators=250,
+                num_leaves=31,
+                learning_rate=0.08,
+                subsample=0.9,
+                colsample_bytree=0.9,
+                class_weight="balanced",
+                verbosity=-1,
+                n_jobs=-1,
+                random_state=args.random_state,
+            ),
+        ),
+
+        # 8. CatBoost
+        (
+            "CatBoost",
+
+            CatBoostClassifier(
+                iterations=250,
+                depth=7,
+                learning_rate=0.08,
+                loss_function="Logloss",
+                eval_metric="AUC",
+                verbose=False,
+                thread_count=-1,
+                random_seed=args.random_state,
             ),
         ),
     ]

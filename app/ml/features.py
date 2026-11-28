@@ -1,6 +1,6 @@
 import ipaddress
 import re
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 
 FEATURE_COLUMNS = [
@@ -21,7 +21,43 @@ FEATURE_COLUMNS = [
     "NoOfOtherSpecialCharsInURL",
     "SpacialCharRatioInURL",
     "IsHTTPS",
+    "HasLoginKeyword",
+    "HasAccountKeyword",
+    "HasVerificationKeyword",
+    "HasPaymentKeyword",
+    "HasBankKeyword",
+    "HasSecurityKeyword",
+    "SensitiveKeywordCount",
 ]
+
+
+SEMANTIC_KEYWORD_GROUPS = {
+    "HasLoginKeyword": {"login", "signin", "sign-in"},
+    "HasAccountKeyword": {"account", "profile", "member"},
+    "HasVerificationKeyword": {
+        "verify",
+        "verification",
+        "confirm",
+        "confirmation",
+        "unlock",
+    },
+    "HasPaymentKeyword": {
+        "payment",
+        "pay",
+        "billing",
+        "checkout",
+        "invoice",
+    },
+    "HasBankKeyword": {"bank", "banking", "wallet"},
+    "HasSecurityKeyword": {
+        "secure",
+        "security",
+        "password",
+        "credential",
+        "recover",
+        "update",
+    },
+}
 
 
 def normalise_url(value, max_length=2_048):
@@ -229,6 +265,33 @@ def extract_url_features(value, max_length=2_048):
             parsed.scheme == "https"
         ),
     }
+
+    # Semantic URL features use tokens from the hostname and path only.
+    # Query values are excluded because advertising IDs and campaign values
+    # are usually opaque and should not be treated as meaningful words.
+    semantic_text = unquote(
+        f"{hostname} {parsed.path}"
+    ).lower()
+    semantic_tokens = {
+        token
+        for token in re.split(r"[^a-z0-9]+", semantic_text)
+        if token
+    }
+
+    semantic_values = {}
+
+    for feature_name, keywords in SEMANTIC_KEYWORD_GROUPS.items():
+        semantic_values[feature_name] = int(
+            any(
+                token in keywords
+                for token in semantic_tokens
+            )
+        )
+
+    semantic_values["SensitiveKeywordCount"] = sum(
+        semantic_values.values()
+    )
+    features.update(semantic_values)
 
     return url, {
         column: features[column]

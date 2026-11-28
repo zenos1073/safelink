@@ -1,11 +1,37 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from firebase_admin import auth as firebase_admin_auth
+import requests
 
 from app.firebase_auth import firebase_login, firebase_signup
 from app.firebase_service import create_user_profile, delete_user_data
 
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+
+def _firebase_message(result):
+    """Return a user-safe message for common Firebase Auth errors."""
+
+    message = result.get("error", {}).get("message", "")
+
+    messages = {
+        "EMAIL_EXISTS": "An account already exists for that email address.",
+        "EMAIL_NOT_FOUND": "No account was found for that email address.",
+        "INVALID_PASSWORD": "The password is incorrect.",
+        "INVALID_LOGIN_CREDENTIALS": "The email address or password is incorrect.",
+        "USER_DISABLED": "This account has been disabled.",
+        "TOO_MANY_ATTEMPTS_TRY_LATER": "Too many attempts. Please wait and try again later.",
+        "OPERATION_NOT_ALLOWED": "Email/password sign-in is not enabled in Firebase Authentication.",
+        "WEAK_PASSWORD": "Use a stronger password with at least 8 characters.",
+    }
+
+    return messages.get(message, "Firebase could not complete the request. Check your Firebase settings and try again.")
+
+
+def _auth_service_error():
+    """Return a safe message when Firebase cannot be reached or configured."""
+
+    return "Authentication is temporarily unavailable. Check your Firebase API key, network connection, and Firebase Authentication settings."
 
 
 @auth_bp.route("/register", methods=("GET", "POST"))
@@ -25,30 +51,32 @@ def register():
             flash("Use a password with at least 8 characters.", "error")
 
         else:
-            result = firebase_signup(email, password)
+            try:
+                result = firebase_signup(email, password)
+            except (requests.RequestException, RuntimeError):
+                flash(_auth_service_error(), "error")
+                return render_template("register.html")
 
             if "error" in result:
                 message = result["error"].get("message", "")
 
-                if message == "EMAIL_EXISTS":
-                    flash(
-                        "An account already exists for that email address.",
-                        "error",
-                    )
-                else:
-                    flash(
-                        "Registration failed. Please try again.",
-                        "error",
-                    )
+                flash(_firebase_message(result), "error")
             else:
                 uid = result["localId"]
 
-                create_user_profile(
-                    uid=uid,
-                    name=name,
-                    email=email,
-                    is_admin=False,
-                )
+                try:
+                    create_user_profile(
+                        uid=uid,
+                        name=name,
+                        email=email,
+                        is_admin=False,
+                    )
+                except Exception:
+                    flash(
+                        "Your Firebase account was created, but the profile could not be saved. Check Firestore permissions and try signing in again.",
+                        "error",
+                    )
+                    return render_template("register.html")
 
                 session.clear()
                 session["user_id"] = uid
@@ -69,13 +97,14 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        result = firebase_login(email, password)
+        try:
+            result = firebase_login(email, password)
+        except (requests.RequestException, RuntimeError):
+            flash(_auth_service_error(), "error")
+            return render_template("login.html")
 
         if "error" in result:
-            flash(
-                "Incorrect email address or password.",
-                "error",
-            )
+            flash(_firebase_message(result), "error")
         else:
             uid = result["localId"]
 
