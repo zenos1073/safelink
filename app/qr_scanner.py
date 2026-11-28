@@ -35,12 +35,61 @@ def decode_qr_payload(file_storage):
         raise ValueError("The uploaded file is not a readable image.")
 
     detector = cv2.QRCodeDetector()
-    value, points, _ = detector.detectAndDecode(image)
 
-    if points is None or not value.strip():
+    # Payment QR images are often screenshots, posters, or inverted designs.
+    # Try several conservative image variants so the QR itself is decoded
+    # without trusting or opening any surrounding content.
+    variants = [image]
+    height, width = image.shape[:2]
+
+    if min(height, width) < 900:
+        variants.append(
+            cv2.resize(image, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+        )
+
+    grayscale = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    variants.extend(
+        [
+            grayscale,
+            cv2.bitwise_not(grayscale),
+            cv2.threshold(grayscale, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1],
+            cv2.threshold(grayscale, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1],
+            cv2.adaptiveThreshold(
+                grayscale,
+                255,
+                cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                cv2.THRESH_BINARY,
+                31,
+                7,
+            ),
+        ]
+    )
+
+    value = ""
+
+    for variant in variants:
+        decoded, points, _ = detector.detectAndDecode(variant)
+
+        if points is not None and decoded.strip():
+            value = decoded.strip()
+            break
+
+        try:
+            found, decoded_values, _points, _straight = detector.detectAndDecodeMulti(variant)
+        except cv2.error:
+            found, decoded_values = False, ()
+
+        if found:
+            value = next(
+                (item.strip() for item in decoded_values if item and item.strip()),
+                "",
+            )
+
+            if value:
+                break
+
+    if not value:
         raise ValueError("No readable QR code was found in that image.")
-
-    value = value.strip()
 
     if len(value) > 2_048:
         raise ValueError("The URL encoded in the QR code is too long to scan.")
