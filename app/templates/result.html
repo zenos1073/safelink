@@ -5,8 +5,8 @@
   <a class="back-link" href="{{ url_for('main.index') }}">← Scan another link</a>
   <div class="result-card {{ result.risk_level }}">
     <div class="result-card-content">
-      <div class="result-topline"><span class="eyebrow">Assessment</span><span class="risk-label">{{ result.risk_level }} risk</span></div>
-      <h1>{% if result.verdict == 'phishing' %}This link looks suspicious.{% else %}No major phishing signal found.{% endif %}</h1>
+      <div class="result-topline"><span class="eyebrow">{% if scan_source == 'QR code' %}Website QR assessment{% else %}Assessment{% endif %}</span><span class="risk-label">{{ result.risk_level }} risk</span></div>
+      <h1>{% if scan_source == 'QR code' %}{% if result.verdict == 'phishing' %}This QR code points to a suspicious website.{% else %}This QR code points to a legitimate-looking website.{% endif %}{% else %}{% if result.verdict == 'phishing' %}This link looks suspicious.{% else %}No major phishing signal found.{% endif %}{% endif %}</h1>
       {% if scan_source %}<p class="quiet scan-source">Scanned from {{ scan_source }}</p>{% endif %}
       <p class="url-value">{{ result.url }}</p>
       <div class="confidence"><span>{{ result.confidence }}%</span><p>estimated phishing probability</p></div>
@@ -26,7 +26,7 @@
   <div class="result-grid">
     <section class="detail-card explanation-card">
       <h2>Why this result</h2>
-      <p class="card-intro">SafeLink compared this URL with common phishing patterns.</p>
+      <p class="card-intro">SafeLink compared this destination URL with common phishing patterns{% if scan_source == 'QR code' %} after extracting it from the QR code{% endif %}.</p>
       {% if result.explanation.warning_signals %}
       <h3 class="signal-heading warning-heading">Warning signs</h3>
       <ul class="signal-list warning-list">
