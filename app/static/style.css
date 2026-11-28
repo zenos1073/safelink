@@ -435,6 +435,21 @@ main {
   font-size: 0.86rem;
 }
 
+.admin-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-history-card {
+  min-width: 0;
+}
+
+.admin-history-card h2 {
+  margin-bottom: 16px;
+}
+
 .payment-details dt {
   color: var(--muted);
   font-weight: 700;
@@ -1123,7 +1138,8 @@ footer {
   .principles,
   .stats,
   .result-grid,
-  .admin-grid {
+  .admin-grid,
+  .admin-history-grid {
     grid-template-columns: 1fr;
   }
 

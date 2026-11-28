@@ -80,19 +80,19 @@
 
 </section>
 
-<section class="detail-card">
+<section class="admin-history-grid">
+<section class="detail-card admin-history-card">
   <h2>Latest scans</h2>
 
   {% if recent %}
 
     <div class="table-wrap">
-      <table>
+      <table class="compact">
 
         <thead>
           <tr>
             <th>Link</th>
             <th>User</th>
-            <th>Email</th>
             <th>Result</th>
             <th>When</th>
           </tr>
@@ -110,10 +110,6 @@
 
               <td>
                 {{ scan.user_name or 'Unknown' }}
-              </td>
-
-              <td>
-                {{ scan.user_email or 'Unknown' }}
               </td>
 
               <td>
@@ -143,23 +139,23 @@
 
 </section>
 
-<section class="detail-card">
+<section class="detail-card admin-history-card">
   <h2>Latest QR scans</h2>
   {% if recent_qr %}
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>Type</th><th>Decoded details</th><th>User</th><th>Email</th><th>Result</th><th>When</th></tr></thead>
+    <table class="compact">
+      <thead><tr><th>Type</th><th>Decoded details</th><th>User</th><th>Result</th><th>When</th></tr></thead>
       <tbody>
         {% for scan in recent_qr %}
         <tr>
           <td>{{ 'Payment QR' if scan.get('scan_type') == 'payment' else 'Website QR' }}</td>
           {% if scan.get('scan_type') == 'payment' %}
           <td class="qr-history-details"><strong>{{ scan.get('merchant_name', 'Not provided') }}</strong><br><span>{{ scan.get('payment_address', 'Not provided') }}</span></td>
-          <td>{{ scan.user_name }}</td><td>{{ scan.user_email or 'Unknown' }}</td>
+          <td>{{ scan.user_name }}</td>
           <td><span class="status unknown">Payment details</span></td>
           {% else %}
           <td class="url-cell" title="{{ scan.get('url', '') }}">{{ scan.get('url', '') }}</td>
-          <td>{{ scan.user_name }}</td><td>{{ scan.user_email or 'Unknown' }}</td>
+          <td>{{ scan.user_name }}</td>
           <td><span class="status {{ scan.get('risk_level', 'low') }}">{{ scan.get('verdict', '') }}</span></td>
           {% endif %}
           <td>{{ scan.get('scanned_at', '')[:16].replace('T', ' ') }}</td>
@@ -171,6 +167,7 @@
   {% else %}
   <p>No QR scan data yet.</p>
   {% endif %}
+</section>
 </section>
 
 {% endblock %}
