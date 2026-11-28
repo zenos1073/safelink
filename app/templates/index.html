@@ -11,6 +11,17 @@
         <div class="scan-row"><input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com/login" required autofocus><button type="submit">Analyse link</button></div>
       </form>
       <p class="quiet">Tip: an address without http:// or https:// is accepted.</p>
+      <div class="qr-scan-box">
+        <div>
+          <p class="eyebrow">QR code scanner</p>
+          <h2>Scan a link from an image</h2>
+          <p class="quiet">Upload a QR-code image. SafeLink extracts the URL without opening it, then applies the same phishing checks.</p>
+        </div>
+        <form class="qr-form" action="{{ url_for('main.scan_qr') }}" method="post" enctype="multipart/form-data">
+          <label for="qr_image">QR-code image</label>
+          <div class="scan-row"><input id="qr_image" name="qr_image" type="file" accept="image/png,image/jpeg,image/webp" required><button type="submit">Scan QR code</button></div>
+        </form>
+      </div>
     </div>
     <div class="hero-visual">
       <img src="{{ url_for('static', filename='images/safelink-hero.svg') }}" alt="SafeLink security shield scanning a website address">

@@ -91,6 +91,7 @@ TRACKING_PARAMETER_NAMES = {
     "hvlocint",
     "hvlocphy",
     "hvtargid",
+    "hvcampaign",
     "hydadcr",
     "mcid",
     "hvocijid",

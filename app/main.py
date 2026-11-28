@@ -21,6 +21,7 @@ from app.firebase_service import (
     get_all_users,
 )
 from app.ml.scoring import score_url
+from app.qr_scanner import decode_qr_payload, parse_payment_qr
 from app.reporting import build_scan_report
 
 
@@ -63,6 +64,32 @@ def scan():
         save_scan(g.user["id"], result)
 
     return render_template("result.html", result=result)
+
+
+@main_bp.route("/scan/qr", methods=("POST",))
+def scan_qr():
+    """Decode a URL from a QR image and run the normal URL scan."""
+
+    try:
+        value = decode_qr_payload(request.files.get("qr_image"))
+
+        payment = parse_payment_qr(value)
+
+        if payment:
+            return render_template(
+                "payment_result.html",
+                payment=payment,
+            )
+
+        result = score_url(value)
+    except (RuntimeError, ValueError) as error:
+        flash(str(error), "error")
+        return redirect(url_for("main.index"))
+
+    if g.user:
+        save_scan(g.user["id"], result)
+
+    return render_template("result.html", result=result, scan_source="QR code")
 
 
 @main_bp.route("/scan/report")

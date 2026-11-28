@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Payment QR details · SafeLink{% endblock %}
+{% block content %}
+<section class="result-page payment-result">
+  <a class="back-link" href="{{ url_for('main.index') }}">← Scan another QR code</a>
+  <div class="payment-card">
+    <p class="eyebrow">Payment QR detected</p>
+    <h1>Review these payment details</h1>
+    <p class="payment-warning">SafeLink decoded this information from the QR code. It does not verify the merchant and does not start a payment.</p>
+    <dl class="payment-details">
+      <dt>Merchant name</dt><dd>{{ payment.merchant_name }}</dd>
+      <dt>Payment address</dt><dd>{{ payment.payee_address }}</dd>
+      <dt>Amount</dt><dd>{% if payment.amount == 'Not specified' %}{{ payment.amount }}{% else %}{{ payment.currency }} {{ payment.amount }}{% endif %}</dd>
+      <dt>Currency</dt><dd>{{ payment.currency }}</dd>
+      <dt>Transaction reference</dt><dd>{{ payment.transaction_reference }}</dd>
+      <dt>Payment note</dt><dd>{{ payment.note }}</dd>
+    </dl>
+    <p class="quiet">Confirm the merchant and amount in your payment app before approving anything.</p>
+    <a class="button-link" href="{{ url_for('main.index') }}">Return to scanner</a>
+  </div>
+</section>
+{% endblock %}

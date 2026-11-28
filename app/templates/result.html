@@ -7,6 +7,7 @@
     <div class="result-card-content">
       <div class="result-topline"><span class="eyebrow">Assessment</span><span class="risk-label">{{ result.risk_level }} risk</span></div>
       <h1>{% if result.verdict == 'phishing' %}This link looks suspicious.{% else %}No major phishing signal found.{% endif %}</h1>
+      {% if scan_source %}<p class="quiet scan-source">Scanned from {{ scan_source }}</p>{% endif %}
       <p class="url-value">{{ result.url }}</p>
       <div class="confidence"><span>{{ result.confidence }}%</span><p>estimated phishing probability</p></div>
       <div class="meter"><span style="width: {{ result.confidence }}%"></span></div>
